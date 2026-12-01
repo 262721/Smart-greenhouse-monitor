@@ -97,6 +97,37 @@ Verze bez WiFi [`main_no_wifi.py`](programy/main_no_wifi.py) funguje samostatně
 
 Verze LAN only [`main_wifi_LAN_Only.py`](programy/main_wifi_LAN_Only.py)  má všechny funkce předchozí verze a navíc se po startu připojí k WiFi a spustí webový server. IP adresa se na 3 sekundy zobrazí na OLED displeji a v prohlížeči na zařízení ve stejné síti se pak ukáže aktuální teplota, vlhkost, stav topení, ventilátoru a zvlhčovače a formulář pro nastavení cílových hodnot. Joystick i webová stránka mění stejné hodnoty. Stránka je dostupná pouze v místní síti (LAN) a nemá heslo. Pokud se WiFi nepřipojí, program běží dál jen s joystickem a o připojení se pokouší znovu. Navíc potřebuje soubory [`wifi_utils.py`](moduly/wifi_utils.py) a [`config.py`](moduly/config.py) (jméno a heslo WiFi a klíč THINGSPEAK_KEY). Každých 30 sekund program posílá data (teplotu, vlhkost a stav topení a ventilátoru) do cloudu na ThingSpeak, kde se zobrazují v grafech: https://thingspeak.mathworks.com/channels/3585859. Komunikace do cloudu je jednosměrná, Pico data jen odesílá a nic z cloudu nečte.
 
+## Testování systému
+
+Ověření správné funkce projektu probíhalo ve dvou fázích: nejprve byly otestovány jednotlivé hardwarové a softwarové bloky samostatně (dílčí testování), a následně byl proveden komplexní integrační test celého zapojeného skleníku.
+
+### 1. Dílčí testování komponent
+
+| Testovaná komponenta | Postup testování | Očekávaný a naměřený výsledek | Stav |
+| :--- | :--- | :--- | :--- |
+| **Senzor BME280 (I2C0)** | Čtení teploty a relativní vlhkosti v sekundových intervalech, následně zahřátí senzoru rukou a dýchnutí pro změnu vlhkosti. | Komunikace na adrese `0x76` (400 kHz) bez výpadků; hodnoty plynule reagují na změnu teploty i vlhkosti. | OK |
+| **OLED displej SH1106** | Vykreslení aktuálních a cílových hodnot, indikátorů stavu (`HEAT`, `COOL`, `HUM`) a kurzoru výběru (`>`). | Displej na adrese `0x3C` se překresluje pouze při změně stavu (`needs_redraw`), nedochází k blikání ani k blokování hlavní smyčky. | OK |
+| **Joystick a tlačítka** | Kontrola průměrování 8 vzorků ADC na osách X/Y, přepínání režimů tlačítkem (`GP22`) a resetu (`GP17`). | Změna hodnot probíhá plynule bez zákmitů (debouncing 20 ms); osa Y spolehlivě přepíná barvy až po návratu páčky do středu. | OK |
+| **Spínání ventilátoru (2N7000 + 1N4148)** | Ověření v simulaci i na nepájivém poli při spínání 12 V ventilátoru signálem 3,3 V z pinu `GP18`. | Pull-down rezistor (5 kΩ) drží tranzistor při startu spolehlivě vypnutý; ochranná dioda 1N4148 bezpečně omezuje napěťovou špičku při vypnutí indukční zátěže. | OK |
+| **Relé moduly (topení a zvlhčovač)** | Manuální sepnutí výstupů `GP16` (topení) a `GP19` (zvlhčovač) a kontrola spínání kontaktů. | Relé spolehlivě spínají bez resetování mikrokontroléru; při startu i po stisku resetu zůstávají ve vypnutém stavu. | OK |
+| **NeoPixel LED pásek** | Rozsvícení všech 60 LED na pinu `GP2` a přepínání 4 přednastavených barev (bílá, modrá, červená, zelená). | Všechny diody svítí rovnoměrně s bezpečným jasem (`LEVEL = 40`), při ukončení programu (`finally`) pásek zhasne. | OK |
+| **Wi-Fi, web server a ThingSpeak** | Připojení k lokální síti, změna cílových hodnot přes formulář v prohlížeči (`http://<IP>/set`) a kontrola zápisu do cloudu. | Změna z webu se okamžitě projeví na OLED displeji; data se každých 30 s ukládají do kanálu ThingSpeak (ID 3585859). | OK |
+
+### 2. Finální testování celého systému
+
+Po propojení všech komponent podle blokového schématu proběhlo finální testování celého zařízení v reálném provozu:
+
+1. **Test startu a bezpečného stavu:**
+   Po připojení napájení se všechny akční členy (topení, ventilátor, zvlhčovač) inicializovaly ve vypnutém stavu, NeoPixel pásek se rozsvítil bíle a na OLED displeji se zobrazila IP adresa zařízení.
+2. **Test hysterezní regulace teploty a vlhkosti:**
+   * **Topení:** Nastavením cílové teploty o více než 2 °C nad aktuální teplotu došlo k sepnutí relé topení a zobrazení indikátoru `HEAT`. Po dosažení prahu `target + 2 °C` relé vypnulo. V pásmu hystereze ($\pm 2\text{ }^\circ\text{C}$) nedocházelo k nežádoucímu cvakání relé.
+   * **Chlazení (ventilátor):** Snížením cílové teploty o více než 2 °C pod aktuální teplotu se sepnul MOSFET 2N7000, roztočil se 12 V ventilátor a zobrazil se stav `COOL`. Po ochlazení pod `target - 2 °C` se ventilátor zastavil.
+   * **Zvlhčování:** Při poklesu vlhkosti o více než 5 % pod cílovou hodnotu se sepnulo relé zvlhčovače (`HUM`) a vypnulo se po překročení `target + 5 %`.
+3. **Test souběžného ovládání (joystick + webové rozhraní):**
+   Byla ověřena synchronizace mezi hardwarovým ovládáním a webovou stránkou v místní síti (LAN). Změna cílových hodnot na webu se ihned propsala na OLED displej a ovlivnila regulační smyčku; stejně tak změna joystickem se po obnovení webové stránky správně zobrazila ve formuláři.
+4. **Test odolnosti při výpadku Wi-Fi a resetu:**
+   Při odpojení Wi-Fi routeru systém nezamrzl — lokální regulace i ovládání joystickem běžely dál bez přerušení a po obnovení sítě se Pico automaticky znovu připojilo. Stiskem tlačítka `RESET` (`GP17`) došlo k bezpečnému vypnutí všech výstupů a čistému restartu programu.
+
 
 
 
