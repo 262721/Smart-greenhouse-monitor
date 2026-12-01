@@ -15,11 +15,10 @@
    * Před připojením napájení zkontrolujte polaritu 12 V zdroje pro ventilátor a správné zapojení 3,3 V / 5 V napájecích větví.
 
 2. **Příprava Raspberry Pi Pico W a nahrání modulů:**
-   * Ujistěte se, že je v Raspberry Pi Pico W nahrán firmware **MicroPython** (např. přes prostředí [Thonny](https://thonny.org/)).
-   * Do kořenového adresáře mikrokontroleru nahrajte ze složky `moduly/` tyto podpůrné knihovny:
+   * Do adresáře mikrokontroleru nahrajte ze složky `moduly/` tyto podpůrné knihovny:
      * [`bme280.py`](moduly/bme280.py) (komunikace se senzorem teploty a vlhkosti)
      * [`sh1106.py`](moduly/sh1106.py) (ovladač OLED displeje)
-     * [`gpio_devices.py`](moduly/gpio_devices.py) (obsluha tlačítek s ošetřením zákmitů)
+     * [`gpio_devices.py`](moduly/gpio_devices.py) (obsluha tlačítek)
      * [`wifi_utils.py`](moduly/wifi_utils.py) (správa Wi-Fi připojení – nutné pouze pro síťovou verzi)
      * [`config.py`](moduly/config.py) (konfigurační soubor – nutné pouze pro síťovou verzi)
 
@@ -36,6 +35,7 @@
      * [`main_wifi_LAN_Only.py`](programy/main_wifi_LAN_Only.py) – verze s lokálním webovým rozhraním a odesíláním dat na ThingSpeak
      * [`main_no_wifi.py`](programy/main_no_wifi.py) – verze pro čistě lokální provoz bez připojení k síti
    * Pro automatické spuštění zařízení ihned po připojení napájení uložte vybraný hlavní soubor přímo do paměti Pico W pod názvem **`main.py`** a desku restartujte.
+
 ## Základní vize projektu
 Měření vlhkosti a teploty pomocí BME280
 
@@ -47,7 +47,7 @@ RGB LED k indikaci aktuálních funkcí
 
 Ovládání větráku
 
-Simulace topného tělesa pomocí relé 
+Simulace topného tělesa a zvlhčovače pomocí relé 
 
 
 ## Seznam hardwarových komponentů
@@ -151,7 +151,7 @@ Po propojení všech komponent podle blokového schématu proběhlo finální te
    * **Chlazení (ventilátor):** Snížením cílové teploty o více než 2 °C pod aktuální teplotu se sepnul MOSFET 2N7000, roztočil se 12 V ventilátor a zobrazil se stav `COOL`. Po ochlazení pod `target - 2 °C` se ventilátor zastavil.
    * **Zvlhčování:** Při poklesu vlhkosti o více než 5 % pod cílovou hodnotu se sepnulo relé zvlhčovače (`HUM`) a vypnulo se po překročení `target + 5 %`.
 3. **Test souběžného ovládání (joystick + webové rozhraní):**
-   Byla ověřena synchronizace mezi hardwarovým ovládáním a webovou stránkou v místní síti (LAN). Změna cílových hodnot na webu se ihned propsala na OLED displej a ovlivnila regulační smyčku; stejně tak změna joystickem se po obnovení webové stránky správně zobrazila ve formuláři.
+   Byla ověřena synchronizace mezi hardwarovým ovládáním a webovou stránkou v místní síti (LAN). Změna cílových hodnot na webu se ihned propsala na OLED displej; stejně tak změna joystickem se po obnovení webové stránky správně zobrazila ve formuláři.
 4. **Test odolnosti při výpadku Wi-Fi a resetu:**
    Při odpojení Wi-Fi routeru systém nezamrzl — lokální regulace i ovládání joystickem běžely dál bez přerušení a po obnovení sítě se Pico automaticky znovu připojilo. Stiskem tlačítka `RESET` (`GP17`) došlo k bezpečnému vypnutí všech výstupů a čistému restartu programu.
 
