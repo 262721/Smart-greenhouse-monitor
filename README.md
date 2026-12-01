@@ -128,6 +128,7 @@ Po propojení všech komponent podle blokového schématu proběhlo finální te
 4. **Test odolnosti při výpadku Wi-Fi a resetu:**
    Při odpojení Wi-Fi routeru systém nezamrzl — lokální regulace i ovládání joystickem běžely dál bez přerušení a po obnovení sítě se Pico automaticky znovu připojilo. Stiskem tlačítka `RESET` (`GP17`) došlo k bezpečnému vypnutí všech výstupů a čistému restartu programu.
 
+[![Ukázka funkce chytrého skleníku](https://img.youtube.com/vi/https://www.youtube.com/shorts/xIzsr8pOVtk/0.jpg)](https://https://www.youtube.com/shorts/xIzsr8pOVtk)
 
 
 
