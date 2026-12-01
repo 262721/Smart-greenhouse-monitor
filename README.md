@@ -8,7 +8,32 @@
 
 ---
 ## Postup instalace
-Jednotlivé komponenty propojte podle blokového schématu.
+
+1. **Hardwarové zapojení:**
+   * Propojte všechny komponenty (senzor BME280, OLED displej SH1106, joystick, tlačítko, relé moduly a NeoPixel pásek) s **Raspberry Pi Pico W** podle *Blokového schématu* níže.
+   * Zapojte spínací obvod pro 12 V ventilátor s N-MOSFET tranzistorem 2N7000, rezistory a ochrannou diodou 1N4148 podle *Schématu realizace spínání ventilátoru*.
+   * Před připojením napájení zkontrolujte polaritu 12 V zdroje pro ventilátor a správné zapojení 3,3 V / 5 V napájecích větví.
+
+2. **Příprava Raspberry Pi Pico W a nahrání modulů:**
+   * Ujistěte se, že je v Raspberry Pi Pico W nahrán firmware **MicroPython** (např. přes prostředí *Thonny*).
+   * Do kořenového adresáře mikrokontroleru nahrajte ze složky `moduly/` tyto podpůrné knihovny:
+     * `bme280.py` (komunikace se senzorem teploty a vlhkosti)
+     * `sh1106.py` (ovladač OLED displeje)
+     * `gpio_devices.py` (obsluha tlačítek s ošetřením zákmitů)
+     * `wifi_utils.py` (správa Wi-Fi připojení – nutné pouze pro síťovou verzi)
+     * `config.py` (konfigurační soubor – nutné pouze pro síťovou verzi)
+
+3. **Nastavení Wi-Fi a cloudu (pro verzi s Wi-Fi):**
+   * Otevřete soubor `config.py` nahraný v Pico W a vyplňte přihlašovací údaje k vaší místní Wi-Fi síti:
+     ```python
+     SSID = "NAZEV_VASI_WIFI"
+     PSWD = "HESLO_K_WIFI"
+     THINGSPEAK_KEY = "VAS_WRITE_API_KEY"  # volitelné, pro odesílání dat do cloudu
+     ```
+
+4. **Nahrání a spuštění finálního programu:**
+   * Ze složky `programy/` nahrajte do Raspberry Pi Pico W zvolenou variantu řídicího programu (`main_wifi_LAN_Only.py` pro verzi s webovým rozhraním a ThingSpeakem, nebo `main_no_wifi.py` pro čistě lokální provoz).
+   * Pro automatické spuštění zařízení ihned po připojení napájení uložte vybraný hlavní soubor přímo do paměti Pico W pod názvem **`main.py`** a desku restartujte.
 ## Základní vize projektu
 Měření vlhkosti a teploty pomocí BME280
 
