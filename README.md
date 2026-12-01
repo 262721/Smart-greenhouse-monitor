@@ -11,7 +11,7 @@
 
 1. **Hardwarové zapojení:**
    * Propojte všechny komponenty (senzor BME280, OLED displej SH1106, joystick, tlačítka, relé moduly a NeoPixel pásek) s **Raspberry Pi Pico W** podle [Blokového schématu](#blokové-schéma).
-   * Zapojte spínací obvod pro 12 V ventilátor s N-MOSFET tranzistorem 2N7000, rezistory a ochrannou diodou 1N4148 podle [Schématu realizace spínání ventilátoru](#realizace-spínání-ventilátoru).
+   * Zapojte spínací obvod pro 12 V ventilátor s N-MOSFET tranzistorem 2N7000, rezistory a ochrannou diodou 1N4148 podle [Schématu realizace spínání ventilátoru](#realizace-spínání-ventilátoru). (Pozn.: pro správnou funkci zařízení je nutné propojit GND napájecího zdroje s GND mikrokontroleru)
    * Před připojením napájení zkontrolujte polaritu 12 V zdroje pro ventilátor a správné zapojení 3,3 V / 5 V napájecích větví.
 
 2. **Příprava Raspberry Pi Pico W a nahrání modulů:**
