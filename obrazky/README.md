@@ -14,3 +14,6 @@
 
 ### Simulace spínače – s diodou
 ![Simulace s diodou](<spinac_sim_dioda (1).jpg>)
+
+### plakát
+![Diagram DE2](<Plakat_MicroPython_A3.pdf>)
