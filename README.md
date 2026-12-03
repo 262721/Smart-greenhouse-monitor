@@ -161,7 +161,7 @@ Po propojení všech komponent podle blokového schématu proběhlo finální te
 
 
 ### 3. Plakát
-<img width="850" height="615" alt="image" src="obrazky/Plakat_MicroPython_A3-1.png" />
+<img width="850" height="1000" alt="image" src="obrazky/Plakat_MicroPython_A3-1.png" />
 
 
 
